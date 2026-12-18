@@ -1,16 +1,16 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "analogbench",
+  "title": "Analog Bench",
+  "description": "Check which player can read a home video tape, then plan the cables for a camcorder, VCR or retro console.",
+  "category": "media",
+  "tags": ["VHS", "VHS-C", "S-VHS", "8mm", "Video8", "Hi8", "Digital8", "MiniDV", "Sony Handycam", "VCR", "tape transfer", "capture", "CRT", "retro gaming", "HDMI", "composite video", "component video", "S-Video", "RF", "FireWire"],
+  "icon": "tv-minimal",
+  "url": "/analogbench/",
+  "source": "https://github.com/jsdyer/analogbench",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Playback rules and connection diagrams draw on equipment manuals and Canadian Conservation Institute guidance."
   }
 }

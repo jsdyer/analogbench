@@ -1,16 +1,14 @@
-"""Exercise the built starter at a project subpath in Chromium."""
+"""Exercise Analog Bench at the published subpath with no network dependencies."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
 from pathlib import Path
 import shutil
 import tempfile
-import sys
 import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
-from build import build
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -18,76 +16,85 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
+def verify(page, url, width, screenshots):
+    page.set_viewport_size({"width": width, "height": 850})
+    page.goto(url)
+    page.wait_for_selector("#tape-examples button",state="attached")
+    item = lambda name: page.locator("#"+name)
+    assert item("recording").bounding_box()["y"] < 650
+    assert item("recording").input_value()=="hi8"
+    assert item("player").input_value()=="trv280"
+    assert item("verdict").inner_text()=="This player can’t read Hi8"
+    assert item("tape-refs").locator('a[href*="00026519"]').count()==1
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.screenshot(path=screenshots / f"playback-{width}.png", full_page=True)
+    item("measure").click()
+    item("first").fill("63")
+    item("second").fill("95")
+    assert "Hi8" in item("size-match").inner_text()
+    assert item("recording").input_value()=="hi8"
+    item("sizes").locator("summary").click()
+    item("player").select_option("hi8")
+    assert item("verdict").inner_text()=="The format matches"
+    item("connect").click()
+    item("output").select_option("composite")
+    item("target").select_option("hdmi")
+    assert item("route-title").inner_text()=="Use an active HDMI converter"
+    assert item("diagram").locator("span").count()==3
+    item("output").select_option("component")
+    assert item("diagram").locator("span").count()==5
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.screenshot(path=screenshots / f"connection-{width}.png", full_page=True)
+    page.get_by_role("button",name="RF to CRT").click()
+    assert "Tune the TV" in item("route-title").inner_text()
+    page.get_by_role("button",name="DV to computer").click()
+    assert "DV stream" in item("route-title").inner_text()
+    item("tapes").click()
+    assert item("player").input_value()=="hi8"
+    page.get_by_role("button",name="VHS-C adapter").click()
+    assert "adapter" in item("verdict").inner_text()
+    item("alternatives").locator("button").click()
+    assert item("output").input_value()=="unknown"
+    item("output").select_option("svideo")
+    assert "capture device" in item("route-title").inner_text()
+    page.goto(url+"#mode=tapes&recording=hi8&player=trv280")
+    item("alternatives").locator("button").click()
+    assert item("player").input_value()=="hi8"
+    page.goto(url+"#mode=connect&source=game&output=rf&target=hdmi")
+    page.wait_for_selector("#wire-screen")
+    assert "demodulator" in item("directions").inner_text()
+    page.goto(url+"#mode=tapes&recording=bad&player=constructor")
+    page.wait_for_selector("#tape-screen")
+    assert item("player").input_value()=="trv280"
+    assert item("recording").input_value()=="hi8"
+    page.locator('a[href="#sources"]').click()
+    page.wait_for_selector("#reference-list a")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
-        shutil.copytree(ROOT / "dist", Path(temporary) / "example-tool")
-        example = Path(temporary) / "preset-fixture"
-        example.mkdir()
-        shutil.copytree(ROOT / "web", example / "web")
-        shutil.copytree(ROOT / "examples/common-pages", example / "common-pages")
-        for name in ("tool.json", "README.md"):
-            shutil.copyfile(ROOT / name, example / name)
-        build(example)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=temporary))
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        shutil.copytree(ROOT / "dist", Path(temporary) / "analogbench")
+        server = ThreadingHTTPServer(("127.0.0.1",0),partial(QuietHandler,directory=temporary))
+        threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
-            with sync_playwright() as p:
-                browser = p.chromium.launch()
-                page = browser.new_page(viewport={"width": 1280, "height": 1000})
-                errors = []
-                page.on("pageerror", lambda error: errors.append(str(error)))
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").input_value() == "Halifax\nLangley\nHalifax\nVancouver"
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert "1 duplicate removed" in page.locator("#status").inner_text()
-                page.locator("#input").fill('<img src=x onerror="alert(1)">\n<img src=x onerror="alert(1)">')
-                assert page.locator("#output").input_value() == '<img src=x onerror="alert(1)">'
-                assert page.locator("img").count() == 0
-                page.locator("#clear").click()
-                assert page.locator("#output").input_value() == ""
-                assert "Paste one item per line" in page.locator("#status").inner_text()
-                page.locator("#sample").click()
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                page.screenshot(path=str(screenshots / "desktop.png"), full_page=True)
-                page.set_viewport_size({"width": 390, "height": 844})
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                assert page.locator("#input").bounding_box()["y"] < 844
-                assert page.locator("#output").input_value() == "Halifax\nLangley\nVancouver"
-                assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-                page.screenshot(path=str(screenshots / "mobile.png"), full_page=True)
-                page.goto(f"http://127.0.0.1:{server.server_port}/preset-fixture/dist/remove-duplicate-cities/")
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.locator("#input").fill("Surrey\nSurrey\nOttawa")
-                assert page.locator("#output").input_value() == "Surrey\nOttawa"
-                page.get_by_role("button", name="Restore example").click()
-                assert page.locator("#output").input_value() == "Vancouver\nHalifax\nCharlottetown"
-                page.goto(f"http://127.0.0.1:{server.server_port}/example-tool/")
-                for mode in ("light", "dark"):
-                    page.emulate_media(color_scheme=mode)
-                    for theme in ("forest", "clay", "orchid", "lagoon", "cobalt"):
-                        ratios = page.evaluate("""theme => {
-                          document.documentElement.dataset.theme = theme;
-                          function luminance(rgb) {
-                            const values = rgb.match(/[0-9]+/g).slice(0,3).map(n => n/255)
-                              .map(c => c <= .04045 ? c/12.92 : ((c+.055)/1.055)**2.4);
-                            return .2126*values[0]+.7152*values[1]+.0722*values[2];
-                          }
-                          return [['body','body'],['#status','section'],['#input','#input'],['#sample','#sample']]
-                            .map(([fg,bg]) => {
-                              const a=luminance(getComputedStyle(document.querySelector(fg)).color);
-                              const b=luminance(getComputedStyle(document.querySelector(bg)).backgroundColor);
-                              return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-                            });
-                        }""", theme)
-                        assert min(ratios) >= 4.5, (theme, mode, ratios)
-                assert not errors, errors
+            with sync_playwright() as pw:
+                browser=pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+                page=browser.new_page()
+                page.set_default_timeout(5500)
+                errors=[]
+                page.on("pageerror",lambda error: errors.append(str(error)))
+                page.route("**/assets/tool-metrics.js",lambda route: route.fulfill(status=200,body=""))
+                for width in (1280,375,320,768):
+                    verify(page,f"http://127.0.0.1:{server.server_port}/analogbench/",width,screenshots)
+                assert not errors,errors
                 browser.close()
-            print("Browser checks passed: project subpath, sample, clear, safe text and mobile layout")
+            print("Analog Bench playback, connections, presets and deep links passed at four widths.")
         finally:
             server.shutdown()
 
 
-if __name__ == "__main__":
+if __name__=="__main__":
     main()
