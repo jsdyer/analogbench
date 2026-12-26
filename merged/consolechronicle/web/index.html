@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en-CA" data-theme="cobalt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="referrer" content="no-referrer">
+  <title>Retro console model lookup and TV cable guide · CoolCode</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+  {{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+  <a class="skip" href="#main">Skip to the guide</a>
+  <header><a href="../">← Analog Bench</a>
+    <nav aria-label="On this page"><a href="#matrix">Compare models</a><a href="#notes">Source notes</a></nav>
+  </header>
+  <main id="main">
+    <div class="mast">
+      <div><h1>{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
+      </div>
+      <div class="brand" aria-hidden="true">
+        <svg viewBox="0 0 216 108" fill="none" stroke="currentColor" stroke-width="4">
+          <path d="M145 53H86c-20 0-17 29-33 29H10" stroke="#ff6551" stroke-width="7"/>
+          <path d="M153 70H94c-20 0-17 27-33 27H21" stroke="#ffbe32" stroke-width="7"/>
+          <path d="M150 36H77c-20 0-17 31-33 31H1" stroke="#00a89e" stroke-width="7"/>
+          <g transform="rotate(-6 155 54)" stroke-linejoin="round">
+            <rect x="99" y="14" width="106" height="80" rx="12" fill="#19244b"/>
+            <rect x="94" y="9" width="106" height="80" rx="12" fill="#fff7d9"/>
+            <rect x="103" y="18" width="70" height="61" rx="12" fill="#19244b"/>
+            <path d="M112 28h10v32h-10z" fill="#ffcf4c" stroke="none"/>
+            <path d="M122 28h10v32h-10z" fill="#50e2d8" stroke="none"/>
+            <path d="M132 28h10v32h-10z" fill="#f476af" stroke="none"/>
+            <path d="M142 28h10v32h-10z" fill="#ff6958" stroke="none"/>
+            <path d="M152 28h10v32h-10z" fill="#a19bec" stroke="none"/>
+            <path d="M112 67h12m8 0h18" stroke="white"/>
+            <circle cx="186" cy="27" r="6" fill="#f86b5c"/><circle cx="186" cy="45" r="6" fill="#00b5aa"/>
+            <path d="M180 60h12m-12 7h12m-12 7h12"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <noscript><p>For the interactive guide, enable JavaScript. For a GameCube, look for a second rear port marked Digital AV Out. Only DOL-001 has it. See <a href="https://csassets.nintendo.com/noaext/image/private/t_KA_PDF/gcn101_manual_english#page=8">Nintendo’s manual, pp. 8–9</a>.</p></noscript>
+    <div class="presets" id="examples" role="group" aria-label="Examples"></div>
+    <label class="examples-mobile">Try an example<select id="quick"><option value="">Choose a setup</option></select></label>
+    <p id="warning" role="alert" hidden></p>
+    <div class="bench">
+      <section id="controls" class="panel">
+        <h2><span class="step">1</span> Find your console</h2>
+        <label for="search">Model number or physical feature</label>
+        <div class="search"><input id="search" type="search" placeholder="DOL-101, Genesis, front loader…" autocomplete="off" maxlength="85" spellcheck="false"><button id="clear" type="button">Clear</button></div>
+        <label for="region">Original market</label>
+        <select id="region"></select>
+        <label for="model">Console and revision</label>
+        <select id="model"></select>
+        <p id="count" role="status"></p>
+        <label for="display">TV input</label>
+        <select id="display"></select>
+        <p class="fine">Check the code under the console. Keep the serial number private.</p>
+        <a id="jump" href="#result">See cable instructions ↓</a>
+      </section>
+      <section id="result" tabindex="-1" class="panel" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading"><span class="step">2</span> Check the connection</h2>
+        <div class="monitor">
+          <div class="readout">
+            <p id="ticket"></p>
+            <p id="selected"></p>
+            <p id="verdict" role="status"></p>
+          </div>
+          <div class="jacks">
+            <div id="port"></div>
+            <div id="pins" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p id="print-link"></p>
+        <p id="clue"></p>
+        <ol id="route"></ol>
+        <p id="timing"></p>
+        <div class="actions"><a id="bookmark">Link to this setup</a><button id="print" type="button">Print setup</button></div>
+      </section>
+      <section id="empty" class="panel" hidden>
+        <h2 id="empty-title">No matching console</h2>
+        <p id="empty-message">Check for a regional suffix or search by family. This guide covers selected stock models.</p>
+        <button id="reset">Show all models</button>
+      </section>
+    </div>
+    <section id="matrix" class="panel" hidden>
+      <div class="matrix-top">
+        <h2><span class="step">3</span> Compare models</h2>
+        <div><label for="compare">Compare with</label><select id="compare"></select></div>
+      </div>
+      <p class="fine">Choose an input below to update the cable instructions. Direct means a dedicated cable exists. A cable can contain electronics, and TV timings still matter.</p>
+      <table>
+        <caption class="sr">Cable paths for the two consoles</caption>
+        <thead><tr><th scope="col">TV input</th><th id="left" scope="col"></th><th id="right" scope="col"></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="swap"><p id="difference"></p><button id="swap" type="button">Swap consoles</button></div>
+    </section>
+    <div id="links" hidden>
+      <div class="bridge"><a id="bench-link"></a></div>
+      <section id="sources" aria-labelledby="evidence">
+        <h2 id="evidence">Check the records</h2>
+        <p id="edition"></p>
+        <div class="refs" id="references"></div>
+      </section>
+    </div>
+    <section id="notes">
+      <h2>Reading the guide</h2>
+      <details open><summary>What counts as a match?</summary>
+        <p>We match unmodified hardware to a TV input using published console connections. “No direct cable” rules out the paths listed here. An external converter, tuner, modulator or modification can change the answer. Check revision means the label alone cannot confirm the signal. The socket drawings show the TV end and are schematic.</p>
+        <p>Choose the market the machine was sold in. A PAL console in Canada still needs compatible timing and colour decoding. For imports, match the cable to the exact console and region. Identical-looking plugs can have different wiring. This tool does not check game locks, power supplies or voltage.</p>
+      </details>
+      <details><summary>Right plug but no picture?</summary>
+        <p>Check the TV’s input label, video standard and accepted resolutions. A green Y socket takes a yellow composite plug only if the manufacturer confirms a shared input. A lost picture when starting a game may indicate a switch in resolution. For HDMI conversion check that the scaler supports the source format, including low resolutions.</p>
+        <p><a href="https://en-americas-support.nintendo.com/app/answers/detail/a_id/3008">Nintendo on shared inputs</a> · <a href="https://www.hdretrovision.com/240p">HD Retrovision on 240p compatibility</a></p>
+      </details>
+      <details><summary>Sources and privacy</summary>
+        <p>This independent guide pairs manufacturer manuals with hardware references from ConsoleMods contributors, RetroRGB and HD Retrovision. It covers selected revisions and cable paths. Listings refer to equipment, without endorsements. The review date applies to this guide.</p>
+        <p>Searches run in this tab. An optional setup link carries the two catalogue IDs and TV input after the #. Your typed search stays out of the link. Opening an external manual takes you to that source.</p>
+      </details>
+    </section>
+    <!-- common-use-links -->
+  </main>
+  <footer><span>By Jeffrey Dyer · <a href="{{SOURCE_URL}}">Code and instructions</a></span> {{ISSUE_LINK}}</footer>
+</body>
+</html>

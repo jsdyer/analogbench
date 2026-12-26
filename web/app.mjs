@@ -93,6 +93,7 @@ function wireResult() {
   const source=el('source').value;
   const output=el('output').value;
   const target=el('target').value;
+  el('console-example').hidden=source!=='game';
   const answer=route(source,output,target);
   status('wire',answer);
   el('route-title').textContent=answer.title;

@@ -6,6 +6,8 @@ from pathlib import Path
 import re
 import shutil
 import tempfile
+import subprocess
+import sys
 from urllib.parse import urlsplit
 
 from navigation import finish_navigation
@@ -96,6 +98,20 @@ def render_page(page, tool, asset_prefix):
     return add_search_metadata(page, tool)
 
 
+def build_consoles(root, stage):
+    """Keep the independent model guide and its citations under the same Pages build."""
+    guide = root / "merged/consolechronicle"
+    subprocess.run([sys.executable, "scripts/build.py"], cwd=guide, check=True)
+    target = stage / "consolechronicle"
+    shutil.copytree(guide / "dist", target, ignore=shutil.ignore_patterns(".nojekyll"))
+    for page in target.rglob("*.html"):
+        text = page.read_text()
+        text = text.replace("https://coolcode.ca/consolechronicle/", "https://coolcode.ca/analogbench/consolechronicle/")
+        text = text.replace("https://github.com/jsdyer/consolechronicle", "https://github.com/jsdyer/analogbench/tree/main/merged/consolechronicle")
+        text = text.replace("/report/?tool=consolechronicle", "/report/?tool=analogbench")
+        page.write_text(text)
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -130,6 +146,8 @@ def build(root=ROOT):
             (directory / "index.html").write_text(body, encoding="utf-8")
         if is_coolcode(tool):
             finish_navigation(stage)
+            if tool["id"] == "analogbench" and (root == ROOT or (root / "merged/consolechronicle").is_dir()):
+                build_consoles(root, stage)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

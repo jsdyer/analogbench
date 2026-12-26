@@ -6,7 +6,16 @@ Check a home video recording against a camcorder or deck. Plan how a working pla
 
 <!-- coolcode:guide -->
 A Hi8 cassette can fit a Sony DCR-TRV280 even though that player only reads Digital8 recordings. Try a Hi8 camcorder instead, then choose TV & capture to check the outputs on the working player.
+For a retro console, compare the Wii mini with the original Wii and follow the composite output to an HDMI television.
 <!-- /coolcode:guide -->
+
+## Console model guide
+
+[Console Chronicle](https://coolcode.ca/analogbench/consolechronicle/) lives in `merged/consolechronicle/`, imported from [the original snapshot](https://github.com/jsdyer/consolechronicle/tree/2f06a7c766f7dd10ee65ffa4f9c87da435af51b7). The release is built offline from this repository. The old address redirects to the same guide and keeps model, input and comparison fragments. Console traffic keeps the original counter ID.
+
+Choose **Console models** or try the Wii mini example under **TV & capture**. Match the model number and region, check the manual citations and follow the signal to the cable planner. The cable planner uses only the selected output and HDMI target. Connector shape alone cannot establish compatibility.
+
+Edit profiles and citations in `merged/consolechronicle/web/config.mjs`. Run the tests in that directory's parent with `node --test tests/*.test.mjs` and `python3 -m unittest discover -s tests`. Run the main build and browser checks from the repository root. The shared Pages workflow publishes both experiences.
 
 ## Using the two checks
 

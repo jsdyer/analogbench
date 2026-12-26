@@ -1,0 +1,42 @@
+{
+  "id": "consolechronicle",
+  "title": "Console Chronicle",
+  "description": "Identify a vintage game console by its model number, compare regional versions and find the right cable for your TV.",
+  "category": "media",
+  "tags": [
+    "retro gaming",
+    "vintage consoles",
+    "model numbers",
+    "Nintendo",
+    "GameCube",
+    "DOL-001",
+    "DOL-101",
+    "Wii",
+    "NES",
+    "SNES",
+    "N64",
+    "Sega Genesis",
+    "Mega Drive",
+    "Sega Saturn",
+    "PlayStation",
+    "PS2",
+    "PS3",
+    "RGB SCART",
+    "NTSC",
+    "PAL",
+    "HDMI",
+    "CRT",
+    "composite video",
+    "component video",
+    "S-Video"
+  ],
+  "icon": "gamepad-2",
+  "url": "/consolechronicle/",
+  "source": "https://github.com/jsdyer/consolechronicle",
+  "hosting": "project",
+  "access": "browser",
+  "data_info": {
+    "mode": "reference",
+    "detail": "Nintendo and Sony manuals, ConsoleMods and HD Retrovision document the selected stock models and video signals."
+  }
+}

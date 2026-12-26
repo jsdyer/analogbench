@@ -63,6 +63,19 @@ def verify(page, url, width, screenshots):
     page.goto(url+"#mode=connect&source=game&output=rf&target=hdmi")
     page.wait_for_selector("#wire-screen")
     assert "demodulator" in item("directions").inner_text()
+    assert item("console-example").is_visible()
+    item("console-example").click()
+    page.wait_for_selector("#bench-link")
+    assert page.locator("#model").input_value() == "wii-201"
+    assert page.locator("#compare").input_value() == "wii-001"
+    assert page.locator("link[rel=canonical]").get_attribute("href") == "https://coolcode.ca/analogbench/consolechronicle/"
+    assert page.locator("body").get_attribute("data-tool-id") == "consolechronicle"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    item("bench-link").click()
+    page.wait_for_selector("#wire-screen")
+    assert item("output").input_value() == "composite"
+    assert item("target").input_value() == "hdmi"
+    assert item("route-title").inner_text() == "Use an active HDMI converter"
     page.goto(url+"#mode=tapes&recording=bad&player=constructor")
     page.wait_for_selector("#tape-screen")
     assert item("player").input_value()=="trv280"
